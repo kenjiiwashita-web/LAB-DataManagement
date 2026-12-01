@@ -1,0 +1,28 @@
+config {
+  type: "view",
+  schema: "LAB_DataManagementAI",
+  name: "L1_STORES_TEST",
+  description: "店舗マスタの区分標準化",
+  tags: ["auto-cleaning"],
+  columns: {
+    store_id: "店舗ID",
+    store_name: "店舗名",
+    prefecture: "都道府県",
+    store_type: "店舗区分（日本語表記へ正規化済）"
+  },
+  assertions: {
+    uniqueKey: ["store_id"],
+    nonNull: ["store_id", "store_name"]
+  }
+}
+
+SELECT
+  `store_id`,
+  `store_name`,
+  `prefecture`,
+  CASE `store_type`
+    WHEN 'physical' THEN '実店舗'
+    WHEN 'online' THEN 'オンライン店舗'
+    ELSE `store_type`
+  END AS `store_type`
+FROM ${ref("STORES_TEST")}

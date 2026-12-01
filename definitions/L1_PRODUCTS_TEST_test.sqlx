@@ -1,0 +1,18 @@
+config {
+  type: "test",
+  dataset: "L1_PRODUCTS_TEST"
+}
+
+input "PRODUCTS_TEST" {
+  SELECT 1 AS product_id, 'Test Product' AS product_name, 100 AS supplier_id, 10 AS stock_quantity, 1000.0 AS unit_price, 'Books' AS category
+  UNION ALL
+  SELECT 2, 'Test Product 2', 101, 5, 2000.0, 'Daily goods'
+  UNION ALL
+  SELECT 3, 'Test Product 3', 102, 2, 500.0, 'Food'
+}
+
+SELECT 1 AS product_id, 'Test Product' AS product_name, 100 AS supplier_id, 10 AS stock_quantity, 1000.0 AS unit_price, '書籍' AS category
+UNION ALL
+SELECT 2, 'Test Product 2', 101, 5, 2000.0, '日用品・雑貨'
+UNION ALL
+SELECT 3, 'Test Product 3', 102, 2, 500.0, '食品'

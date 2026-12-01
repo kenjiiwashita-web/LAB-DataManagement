@@ -1,0 +1,30 @@
+config {
+  type: "view",
+  schema: "LAB_DataManagementAI",
+  name: "L1_ORDER_ITEMS_TEST",
+  description: "注文明細データの数値補完と異常値フラグ付与",
+  tags: ["auto-cleaning"],
+  columns: {
+    item_id: "明細ID",
+    order_id: "注文ID",
+    product_id: "商品ID",
+    quantity: "注文数",
+    unit_price: "販売単価",
+    discount_rate: "割引率（欠損補完済）",
+    is_invalid_numerical: "異常数値フラグ（数量または単価が0以下、または割引率が範囲外の場合にtrue）"
+  },
+  assertions: {
+    uniqueKey: ["item_id"],
+    nonNull: ["item_id", "order_id", "product_id"]
+  }
+}
+
+SELECT
+  `item_id`,
+  `order_id`,
+  `product_id`,
+  `quantity`,
+  `unit_price`,
+  COALESCE(`discount_rate`, 0.0) AS `discount_rate`,
+  (`quantity` <= 0 OR `unit_price` <= 0 OR COALESCE(`discount_rate`, 0.0) < 0.0 OR COALESCE(`discount_rate`, 0.0) > 1.0) AS `is_invalid_numerical`
+FROM ${ref("ORDER_ITEMS_TEST")}

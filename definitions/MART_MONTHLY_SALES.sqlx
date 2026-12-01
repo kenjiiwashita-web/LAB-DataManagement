@@ -1,0 +1,36 @@
+config {
+  type: "table",
+  schema: "LAB_DataManagementAI",
+  name: "MART_MONTHLY_SALES",
+  description: "顧客と商品カテゴリごとの月次売上集計テーブル",
+  columns: {
+    year_month: "売上が集計された年月を表す文字列（YYYY-MM）",
+    customer_name: "顧客名",
+    category: "商品カテゴリ",
+    total_sales: "月間の合計売上金額"
+  },
+  metadata: {
+    overview: "This table aggregates monthly sales by customer and product category, filtering out future order dates and invalid numerical records. Data quality rules: year_month must be non-null, customer_name must be non-null, category must be non-null, total_sales must be non-null and greater than or equal to 0.",
+    extraProperties: {
+      generic: {
+        type: "summary table",
+        system: "sales"
+      }
+    }
+  }
+}
+
+SELECT
+  FORMAT_DATE('%Y-%m', o.`order_date`) AS `year_month`,
+  c.`customer_name` AS `customer_name`,
+  p.`category` AS `category`,
+  SUM(oi.`quantity` * oi.`unit_price` * (1.0 - oi.`discount_rate`)) AS `total_sales`
+FROM ${ref("L1_ORDERS_TEST")} o
+JOIN ${ref("L1_CUSTOMERS_TEST")} c ON o.`customer_id` = c.`customer_id`
+JOIN ${ref("L1_ORDER_ITEMS_TEST")} oi ON o.`order_id` = oi.`order_id`
+JOIN ${ref("L1_PRODUCTS_TEST")} p ON oi.`product_id` = p.`product_id`
+WHERE oi.`is_invalid_numerical` = false AND o.`is_future_date` = false
+GROUP BY
+  `year_month`,
+  `customer_name`,
+  `category`

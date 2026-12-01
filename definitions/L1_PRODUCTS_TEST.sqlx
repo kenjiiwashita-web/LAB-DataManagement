@@ -1,0 +1,35 @@
+config {
+  type: "view",
+  schema: "LAB_DataManagementAI",
+  name: "L1_PRODUCTS_TEST",
+  description: "商品データのカテゴリ名寄せ処理",
+  tags: ["auto-cleaning"],
+  columns: {
+    product_id: "商品ID",
+    product_name: "商品名",
+    supplier_id: "仕入先ID",
+    stock_quantity: "在庫数",
+    unit_price: "単価",
+    category: "正規化されたカテゴリ名"
+  },
+  assertions: {
+    uniqueKey: ["product_id"],
+    nonNull: ["product_id", "product_name"]
+  }
+}
+
+SELECT
+  `product_id`,
+  `product_name`,
+  `supplier_id`,
+  `stock_quantity`,
+  `unit_price`,
+  CASE
+    WHEN `category` IN ('書籍', 'Books', '本', 'Book') THEN '書籍'
+    WHEN `category` IN ('日用品・雑貨', 'Daily goods', '雑貨', '日用品', 'Cosmetics') THEN '日用品・雑貨'
+    WHEN `category` IN ('食品', 'Food', '食料品') THEN '食品'
+    WHEN `category` IN ('家電', 'Electronics', 'Appliances', '電化製品') THEN '家電'
+    WHEN `category` IN ('衣料品', 'ファッション', 'Apparel', 'Clothing', '衣類') THEN '衣料品'
+    ELSE `category`
+  END AS `category`
+FROM ${ref("PRODUCTS_TEST")}
